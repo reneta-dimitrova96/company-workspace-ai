@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import axios from "axios";
 
@@ -17,13 +17,15 @@ type AuthStatus =
 
 const ProtectedRoute = () => {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
-  const [authStatus, setAuthStatus] =
-    useState<AuthStatus>("checking");
+  const [authStatus, setAuthStatus] = useState<AuthStatus>(() =>
+      getAccessToken() ? "checking" : "unauthenticated"
+  );
 
-  const verifyAuthentication = useCallback(async () => {
+  const handleRetry = async () => {
     const accessToken = getAccessToken();
 
     if (!accessToken) {
+      clearTokens();
       setAuthStatus("unauthenticated");
       return;
     }
@@ -37,8 +39,8 @@ const ProtectedRoute = () => {
       setAuthStatus("authenticated");
     } catch (error) {
       if (
-        axios.isAxiosError(error) &&
-        error.response?.status === 401
+          axios.isAxiosError(error) &&
+          error.response?.status === 401
       ) {
         clearTokens();
         setAuthStatus("unauthenticated");
@@ -47,11 +49,45 @@ const ProtectedRoute = () => {
 
       setAuthStatus("error");
     }
-  }, []);
+  };
 
   useEffect(() => {
-    void verifyAuthentication();
-  }, [verifyAuthentication]);
+    if (!getAccessToken()) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    getCurrentUser()
+        .then((user) => {
+          if (isCancelled) {
+            return;
+          }
+
+          setCurrentUser(user);
+          setAuthStatus("authenticated");
+        })
+        .catch((error) => {
+          if (isCancelled) {
+            return;
+          }
+
+          if (
+              axios.isAxiosError(error) &&
+              error.response?.status === 401
+          ) {
+            clearTokens();
+            setAuthStatus("unauthenticated");
+            return;
+          }
+
+          setAuthStatus("error");
+        });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   if (authStatus === "checking") {
     return <p>Checking authentication...</p>;
@@ -65,7 +101,7 @@ const ProtectedRoute = () => {
     return (
       <div>
         <p>Unable to verify your session.</p>
-        <button onClick={verifyAuthentication}>
+        <button onClick={handleRetry}>
           Try again
         </button>
       </div>

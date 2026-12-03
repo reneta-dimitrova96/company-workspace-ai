@@ -3,9 +3,19 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RegisterRequest {
+  username: string;
+  email: string;
+  company_name: string;
+  password: string;
+}
 export interface LoginResponse {
   access: string;
   refresh: string;
+}
+
+export interface RegisterResponse {
+  created_user_id: number;
 }
 
 export type UserRole = "OWNER" | "ADMIN" | "EMPLOYEE";

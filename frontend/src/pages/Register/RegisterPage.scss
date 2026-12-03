@@ -1,0 +1,15 @@
+.register-page__div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.register-page__form {
+  display: inline-flex;
+  align-items: flex-end;
+  margin: 0.5rem;
+}
+
+.register-page__h2 {
+  margin: 1rem;
+}
