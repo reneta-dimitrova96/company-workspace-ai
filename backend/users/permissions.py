@@ -29,3 +29,10 @@ class IsOwnerOrAdminOrReadOnly(BasePermission):
             return True
 
         return False
+
+
+class HasCompany(BasePermission):
+    def has_permission(self, request, view):
+        if request.user.is_authenticated and request.user.company_id is not None:
+            return True
+        return False

@@ -8,19 +8,19 @@ from rest_framework.views import APIView
 from ideas.mixins import CompanyIdeaQuerysetMixin
 from ideas.models import Idea, IdeaVote
 from ideas.serializers import IdeaSerializer
-from users.permissions import IsOwnerOrAdminOrReadOnly
+from users.permissions import IsOwnerOrAdminOrReadOnly, HasCompany
 
 
 class IdeaListCreateView(CompanyIdeaQuerysetMixin, ListCreateAPIView):
     serializer_class = IdeaSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasCompany]
 
     def perform_create(self, serializer):
         serializer.save(company=self.request.user.company, created_by=self.request.user, status=Idea.Statuses.OPEN)
 
 
 class IdeaVoteView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasCompany]
 
     def get_idea(self, idea_id):
         return get_object_or_404(
@@ -67,4 +67,4 @@ class IdeaVoteView(APIView):
 
 class IdeaDetailView(CompanyIdeaQuerysetMixin, RetrieveUpdateDestroyAPIView):
     serializer_class = IdeaSerializer
-    permission_classes = [IsAuthenticated, IsOwnerOrAdminOrReadOnly]
+    permission_classes = [IsAuthenticated, IsOwnerOrAdminOrReadOnly, HasCompany]

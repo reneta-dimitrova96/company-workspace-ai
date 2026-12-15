@@ -6,10 +6,11 @@ from rest_framework.views import APIView
 from ideas.models import Idea
 from tickets.models import Ticket
 from users.models import User
+from users.permissions import HasCompany
 
 
 class DashboardView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasCompany]
 
     def get(self, request):
         company = request.user.company
