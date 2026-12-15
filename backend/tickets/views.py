@@ -1,6 +1,8 @@
 from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
 from tickets.models import Ticket, TicketComment
 from tickets.serializers import TicketSerializer, TicketCommentSerializer
@@ -16,7 +18,9 @@ class TicketListCreateView(ListCreateAPIView):
         return company_tickets
 
     def perform_create(self, serializer):
-        serializer.save(company=self.request.user.company, created_by=self.request.user)
+        if self.request.user.company_id is None:
+            raise PermissionDenied("User does not belong to a company.")
+        serializer.save(company=self.request.user.company, created_by=self.request.user, status=Ticket.Statuses.OPEN)
 
 
 class TicketDetailView(RetrieveUpdateDestroyAPIView):
