@@ -15,6 +15,7 @@ import TicketsOverview from "../../components/dashboard/TicketsOverview";
 import {getDashboardStats} from "../../services/dashboardService";
 import type {DashboardStats} from "../../types/dashboard";
 import type {TicketStatus} from "../../types/ticket";
+import RecentIdeas from "../../components/dashboard/RecentIdeas";
 
 const DashboardPage = () => {
     const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -81,7 +82,11 @@ const DashboardPage = () => {
             <Grid size={{xs: 12, sm: 6}}>
                 <Card
                     variant="outlined"
-                    sx={{borderRadius: 3, height: "100%", borderColor: activeTicketStatus === "OPEN" ? "primary.main" : "divider"}}
+                    sx={{
+                        borderRadius: 3,
+                        height: "100%",
+                        borderColor: activeTicketStatus === "OPEN" ? "primary.main" : "divider"
+                    }}
                 >
                     <CardActionArea
                         onClick={() => setActiveTicketStatus("OPEN")}
@@ -102,7 +107,11 @@ const DashboardPage = () => {
             <Grid size={{xs: 12, sm: 6}}>
                 <Card
                     variant="outlined"
-                    sx={{borderRadius: 3, height: "100%", borderColor: activeTicketStatus === "IN_PROGRESS" ? "primary.main" : "divider"}}
+                    sx={{
+                        borderRadius: 3,
+                        height: "100%",
+                        borderColor: activeTicketStatus === "IN_PROGRESS" ? "primary.main" : "divider"
+                    }}
                 >
                     <CardActionArea
                         onClick={() => setActiveTicketStatus("IN_PROGRESS")}
@@ -123,7 +132,11 @@ const DashboardPage = () => {
             <Grid size={{xs: 12, sm: 6}}>
                 <Card
                     variant="outlined"
-                    sx={{borderRadius: 3, height: "100%", borderColor: activeTicketStatus === "DONE" ? "primary.main" : "divider"}}
+                    sx={{
+                        borderRadius: 3,
+                        height: "100%",
+                        borderColor: activeTicketStatus === "DONE" ? "primary.main" : "divider"
+                    }}
                 >
                     <CardActionArea
                         onClick={() => setActiveTicketStatus("DONE")}
@@ -150,6 +163,9 @@ const DashboardPage = () => {
                         <Typography variant="h6">
                             Ideas in Review
                         </Typography>
+                        <Typography variant="h4">
+                            {stats?.ideas.in_review ?? "—"}
+                        </Typography>
                     </CardContent>
                 </Card>
             </Grid>
@@ -158,6 +174,7 @@ const DashboardPage = () => {
             activeStatus={activeTicketStatus}
             onStatusChange={setActiveTicketStatus}
         />
+        <RecentIdeas/>
     </Box>)
 }
 
