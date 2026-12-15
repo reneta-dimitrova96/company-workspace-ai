@@ -81,11 +81,12 @@ const DashboardPage = () => {
             <Grid size={{xs: 12, sm: 6}}>
                 <Card
                     variant="outlined"
-                    sx={{borderRadius: 3, height: "100%"}}
+                    sx={{borderRadius: 3, height: "100%", borderColor: activeTicketStatus === "OPEN" ? "primary.main" : "divider"}}
                 >
                     <CardActionArea
                         onClick={() => setActiveTicketStatus("OPEN")}
                         sx={{height: "100%"}}
+                        aria-pressed={activeTicketStatus === "OPEN"}
                     >
                         <CardContent>
                             <Typography variant="h6">
@@ -101,11 +102,12 @@ const DashboardPage = () => {
             <Grid size={{xs: 12, sm: 6}}>
                 <Card
                     variant="outlined"
-                    sx={{borderRadius: 3, height: "100%"}}
+                    sx={{borderRadius: 3, height: "100%", borderColor: activeTicketStatus === "IN_PROGRESS" ? "primary.main" : "divider"}}
                 >
                     <CardActionArea
                         onClick={() => setActiveTicketStatus("IN_PROGRESS")}
                         sx={{height: "100%"}}
+                        aria-pressed={activeTicketStatus === "IN_PROGRESS"}
                     >
                         <CardContent>
                             <Typography variant="h6">
@@ -121,11 +123,12 @@ const DashboardPage = () => {
             <Grid size={{xs: 12, sm: 6}}>
                 <Card
                     variant="outlined"
-                    sx={{borderRadius: 3, height: "100%"}}
+                    sx={{borderRadius: 3, height: "100%", borderColor: activeTicketStatus === "DONE" ? "primary.main" : "divider"}}
                 >
                     <CardActionArea
                         onClick={() => setActiveTicketStatus("DONE")}
                         sx={{height: "100%"}}
+                        aria-pressed={activeTicketStatus === "DONE"}
                     >
                         <CardContent>
                             <Typography variant="h6">
