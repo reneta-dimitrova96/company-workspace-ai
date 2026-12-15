@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import {useEffect, useMemo, useState} from "react";
 import {
     Alert,
     Box,
@@ -17,9 +17,9 @@ import {
     Tabs,
     Typography,
 } from "@mui/material";
-import { Link as RouterLink } from "react-router-dom";
+import {Link as RouterLink} from "react-router-dom";
 
-import { getTickets } from "../../services/ticketService";
+import {getTickets} from "../../services/ticketService";
 import type {
     Ticket,
     TicketPriority,
@@ -27,9 +27,9 @@ import type {
 } from "../../types/ticket";
 
 const ticketTabs: { label: string; value: TicketStatus }[] = [
-    { label: "Open", value: "OPEN" },
-    { label: "In Progress", value: "IN_PROGRESS" },
-    { label: "Done", value: "DONE" },
+    {label: "Open", value: "OPEN"},
+    {label: "In Progress", value: "IN_PROGRESS"},
+    {label: "Done", value: "DONE"},
 ];
 
 const priorityColors: Record<
@@ -53,10 +53,15 @@ const formatDate = (value: string): string => {
         : dateFormatter.format(date);
 };
 
-const TicketsOverview = () => {
-    const [activeStatus, setActiveStatus] =
-        useState<TicketStatus>("OPEN");
+interface TicketsOverviewProps {
+    activeStatus: TicketStatus;
+    onStatusChange: (status: TicketStatus) => void;
+}
 
+const TicketsOverview = ({
+                             activeStatus,
+                             onStatusChange,
+                         }: TicketsOverviewProps) => {
     const [tickets, setTickets] = useState<Ticket[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -101,7 +106,7 @@ const TicketsOverview = () => {
     return (
         <Paper
             variant="outlined"
-            sx={{ borderRadius: 3, p: { xs: 2, sm: 3 }, mt: 3 }}
+            sx={{borderRadius: 3, p: {xs: 2, sm: 3}, mt: 3}}
         >
             <Stack
                 direction="row"
@@ -118,7 +123,7 @@ const TicketsOverview = () => {
                 <Button
                     component={RouterLink}
                     to={`/tickets?status=${activeStatus}`}
-                    variant="text"
+                    variant="outlined"
                     size="small"
                 >
                     View All
@@ -128,12 +133,12 @@ const TicketsOverview = () => {
             <Tabs
                 value={activeStatus}
                 onChange={(_, value: TicketStatus) =>
-                    setActiveStatus(value)
+                    onStatusChange(value)
                 }
                 variant="scrollable"
                 scrollButtons="auto"
                 aria-label="Ticket status"
-                sx={{ mt: 2 }}
+                sx={{mt: 2}}
             >
                 {ticketTabs.map((tab) => (
                     <Tab
@@ -149,13 +154,13 @@ const TicketsOverview = () => {
             </Tabs>
 
             {loading ? (
-                <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}>
-                    <CircularProgress size={28} aria-label="Loading tickets" />
+                <Box sx={{display: "flex", justifyContent: "center", py: 5}}>
+                    <CircularProgress size={28} aria-label="Loading tickets"/>
                 </Box>
             ) : error ? (
                 <Alert
                     severity="error"
-                    sx={{ mt: 2 }}
+                    sx={{mt: 2}}
                     action={
                         <Button color="inherit" size="small" onClick={handleRetry}>
                             Retry
@@ -165,15 +170,15 @@ const TicketsOverview = () => {
                     {error}
                 </Alert>
             ) : filteredTickets.length === 0 ? (
-                <Typography color="text.secondary" sx={{ py: 3 }}>
+                <Typography color="text.secondary" sx={{py: 3}}>
                     No tickets with this status.
                 </Typography>
             ) : (
-                <TableContainer sx={{ mt: 2, maxHeight: 400 }}>
+                <TableContainer sx={{mt: 2, maxHeight: 400}}>
                     <Table
                         size="small"
                         stickyHeader
-                        sx={{ minWidth: 560 }}
+                        sx={{minWidth: 560}}
                         aria-label="Tickets overview"
                     >
                         <TableHead>
