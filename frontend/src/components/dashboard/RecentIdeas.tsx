@@ -47,7 +47,11 @@ const formatDate = (value: string): string => {
         : dateFormatter.format(date);
 };
 
-const RecentIdeas = () => {
+interface RecentIdeasProps {
+    refreshKey: number;
+}
+
+const RecentIdeas = ({ refreshKey }: RecentIdeasProps) => {
     const [ideas, setIdeas] = useState<Idea[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -68,6 +72,7 @@ const RecentIdeas = () => {
                         .slice(0, 5);
 
                     setIdeas(recentIdeas);
+                    setError(null);
                 }
             })
             .catch(() => {
@@ -82,7 +87,7 @@ const RecentIdeas = () => {
             });
 
         return () => controller.abort();
-    }, [reloadKey]);
+    }, [reloadKey, refreshKey]);
 
     const handleRetry = () => {
         setError(null);

@@ -1,5 +1,5 @@
 import api from "./api";
-import type {Idea} from "../types/idea";
+import type {CreateIdeaRequest, CreateIdeaResponse, Idea} from "../types/idea";
 
 export const getIdeas = async (
     signal?: AbortSignal
@@ -10,3 +10,13 @@ export const getIdeas = async (
 
     return response.data;
 };
+
+export const createIdea = async (
+    formData: CreateIdeaRequest
+): Promise<CreateIdeaResponse> => {
+    const response = await api.post<CreateIdeaResponse>(
+        "/ideas/",
+        formData
+    );
+    return response.data;
+}

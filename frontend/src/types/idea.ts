@@ -11,3 +11,19 @@ export interface Idea {
     updated_at: string;
     votes_count: number
 }
+
+export interface CreateIdeaRequest {
+    title: string;
+    description: string;
+}
+
+export interface CreateIdeaResponse {
+    id: number;
+    company: number;
+    created_by: number;
+    title: string;
+    description: string;
+    status: IdeaStatus;
+    created_at: string;
+    updated_at: string
+}

@@ -8,7 +8,7 @@ import {
     CircularProgress,
     Grid,
     Stack,
-    Typography
+    Typography, Snackbar
 } from "@mui/material";
 import {useEffect, useState} from "react";
 import TicketsOverview from "../../components/dashboard/TicketsOverview";
@@ -16,6 +16,7 @@ import {getDashboardStats} from "../../services/dashboardService";
 import type {DashboardStats} from "../../types/dashboard";
 import type {TicketStatus} from "../../types/ticket";
 import RecentIdeas from "../../components/dashboard/RecentIdeas";
+import IdeaFormDialog from "../../components/ideas/IdeaFormDialog.tsx";
 
 const DashboardPage = () => {
     const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -23,6 +24,16 @@ const DashboardPage = () => {
     const [error, setError] = useState<string | null>(null);
     const [activeTicketStatus, setActiveTicketStatus] =
         useState<TicketStatus>("OPEN");
+    const [ideaDialogOpen, setIdeaDialogOpen] = useState(false);
+    const [ideasRefreshKey, setIdeasRefreshKey] = useState(0);
+    const [snackbarOpen, setSnackbarOpen] = useState(false);
+
+    const handleIdeaCreated = () => {
+        setError(null);
+        setLoading(true);
+        setIdeasRefreshKey((previous) => previous + 1);
+        setSnackbarOpen(true)
+    };
 
     useEffect(() => {
         const controller = new AbortController();
@@ -31,6 +42,7 @@ const DashboardPage = () => {
             .then((data) => {
                 if (!controller.signal.aborted) {
                     setStats(data);
+                    setError(null);
                 }
             })
             .catch(() => {
@@ -45,7 +57,7 @@ const DashboardPage = () => {
             });
 
         return () => controller.abort();
-    }, []);
+    }, [ideasRefreshKey]);
 
     return (<Box>
         <Stack direction={{xs: "column", sm: "row"}}
@@ -66,7 +78,7 @@ const DashboardPage = () => {
                 <Button variant="contained" size="small">
                     + New Ticket
                 </Button>
-                <Button variant="outlined" size="small">
+                <Button variant="outlined" size="small" onClick={() => setIdeaDialogOpen(true)}>
                     + New Idea
                 </Button>
             </Stack>
@@ -174,7 +186,26 @@ const DashboardPage = () => {
             activeStatus={activeTicketStatus}
             onStatusChange={setActiveTicketStatus}
         />
-        <RecentIdeas/>
+        <RecentIdeas refreshKey={ideasRefreshKey} />
+        <IdeaFormDialog
+            open={ideaDialogOpen}
+            onClose={() => setIdeaDialogOpen(false)}
+            onCreated={handleIdeaCreated}
+        />
+        <Snackbar
+            open={snackbarOpen}
+            autoHideDuration={4000}
+            onClose={() => setSnackbarOpen(false)}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        >
+            <Alert
+                severity="success"
+                variant="filled"
+                onClose={() => setSnackbarOpen(false)}
+            >
+                Idea created successfully!
+            </Alert>
+        </Snackbar>
     </Box>)
 }
 
