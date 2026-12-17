@@ -4,7 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from tickets.models import Ticket, TicketComment
 from tickets.serializers import TicketSerializer, TicketCommentSerializer
-from users.permissions import IsOwnerOrAdminOrReadOnly, HasCompany
+from users.permissions import IsOwnerOrAdminOrReadOnly, HasCompany, CanManageTicket
 
 
 class TicketListCreateView(ListCreateAPIView):
@@ -21,7 +21,7 @@ class TicketListCreateView(ListCreateAPIView):
 
 class TicketDetailView(RetrieveUpdateDestroyAPIView):
     serializer_class = TicketSerializer
-    permission_classes = [IsAuthenticated, IsOwnerOrAdminOrReadOnly, HasCompany]
+    permission_classes = [IsAuthenticated, CanManageTicket, HasCompany]
 
     def get_queryset(self):
         company_tickets = Ticket.objects.filter(company=self.request.user.company)

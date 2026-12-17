@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from tickets.models import Ticket, TicketComment
+from users.models import User
 
 
 class TicketSerializer(serializers.ModelSerializer):
@@ -32,6 +33,26 @@ class TicketSerializer(serializers.ModelSerializer):
             )
 
         return assigned_user
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+
+        if user.role == User.Roles.EMPLOYEE:
+            allowed_fields = (
+                {"title", "description", "priority"}
+                if self.instance is None
+                else {"title", "description", "priority", "status"}
+            )
+
+            forbidden_fields = set(self.initial_data) - allowed_fields
+
+            if forbidden_fields:
+                raise serializers.ValidationError({
+                    field: "You cannot modify this field."
+                    for field in forbidden_fields
+                })
+
+        return attrs
 
 
 class TicketCommentSerializer(serializers.ModelSerializer):
