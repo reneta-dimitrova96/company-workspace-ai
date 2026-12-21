@@ -38,7 +38,7 @@ const AppLayout = () => {
                         pb: 3,
                     }}
                 >
-                    <Outlet/>
+                    <Outlet context={{currentUser}}/>
                 </Box>
             </Box>
         </Box>

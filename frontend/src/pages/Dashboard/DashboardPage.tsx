@@ -17,6 +17,7 @@ import type {DashboardStats} from "../../types/dashboard";
 import type {TicketStatus} from "../../types/ticket";
 import RecentIdeas from "../../components/dashboard/RecentIdeas";
 import IdeaFormDialog from "../../components/ideas/IdeaFormDialog.tsx";
+import TicketFormDialog from "../../components/tickets/TicketFormDialog";
 
 const DashboardPage = () => {
     const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -27,6 +28,8 @@ const DashboardPage = () => {
     const [ideaDialogOpen, setIdeaDialogOpen] = useState(false);
     const [ideasRefreshKey, setIdeasRefreshKey] = useState(0);
     const [snackbarOpen, setSnackbarOpen] = useState(false);
+    const [ticketDialogOpen, setTicketDialogOpen] = useState(false);
+    const [ticketsRefreshKey, setTicketsRefreshKey] = useState(0);
 
     const handleIdeaCreated = () => {
         setError(null);
@@ -57,7 +60,12 @@ const DashboardPage = () => {
             });
 
         return () => controller.abort();
-    }, [ideasRefreshKey]);
+    }, [ideasRefreshKey, ticketsRefreshKey]);
+
+    const handleTicketCreated = () => {
+        setActiveTicketStatus("OPEN");
+        setTicketsRefreshKey((previous) => previous + 1);
+    };
 
     return (<Box>
         <Stack direction={{xs: "column", sm: "row"}}
@@ -75,7 +83,7 @@ const DashboardPage = () => {
                 </Typography>
             </div>
             <Stack direction="row" spacing={2}>
-                <Button variant="contained" size="small">
+                <Button variant="contained" size="small" onClick={() => setTicketDialogOpen(true)}>
                     + New Ticket
                 </Button>
                 <Button variant="outlined" size="small" onClick={() => setIdeaDialogOpen(true)}>
@@ -185,18 +193,24 @@ const DashboardPage = () => {
         <TicketsOverview
             activeStatus={activeTicketStatus}
             onStatusChange={setActiveTicketStatus}
+            refreshKey={ticketsRefreshKey}
         />
-        <RecentIdeas refreshKey={ideasRefreshKey} />
+        <RecentIdeas refreshKey={ideasRefreshKey}/>
         <IdeaFormDialog
             open={ideaDialogOpen}
             onClose={() => setIdeaDialogOpen(false)}
             onCreated={handleIdeaCreated}
         />
+        <TicketFormDialog
+            open={ticketDialogOpen}
+            onClose={() => setTicketDialogOpen(false)}
+            onCreated={handleTicketCreated}
+        />
         <Snackbar
             open={snackbarOpen}
             autoHideDuration={4000}
             onClose={() => setSnackbarOpen(false)}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            anchorOrigin={{vertical: "bottom", horizontal: "right"}}
         >
             <Alert
                 severity="success"

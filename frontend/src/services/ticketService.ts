@@ -1,5 +1,5 @@
 import api from "./api";
-import type { Ticket } from "../types/ticket";
+import type {CreateTicketRequest, Ticket} from "../types/ticket";
 
 export const getTickets = async (
     signal?: AbortSignal
@@ -8,5 +8,12 @@ export const getTickets = async (
         signal,
     });
 
+    return response.data;
+};
+
+export const createTicket = async (
+    data: CreateTicketRequest
+): Promise<Ticket> => {
+    const response = await api.post<Ticket>("/tickets/", data);
     return response.data;
 };

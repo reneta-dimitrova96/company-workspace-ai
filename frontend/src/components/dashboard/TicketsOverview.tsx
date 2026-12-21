@@ -56,11 +56,13 @@ const formatDate = (value: string): string => {
 interface TicketsOverviewProps {
     activeStatus: TicketStatus;
     onStatusChange: (status: TicketStatus) => void;
+    refreshKey: number;
 }
 
 const TicketsOverview = ({
                              activeStatus,
                              onStatusChange,
+                             refreshKey
                          }: TicketsOverviewProps) => {
     const [tickets, setTickets] = useState<Ticket[]>([]);
     const [loading, setLoading] = useState(true);
@@ -85,7 +87,7 @@ const TicketsOverview = ({
             });
 
         return () => controller.abort();
-    }, [reloadKey]);
+    }, [reloadKey, refreshKey]);
 
     const filteredTickets = useMemo(() => {
         return tickets
