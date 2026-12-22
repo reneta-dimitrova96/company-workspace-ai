@@ -10,6 +10,7 @@ export interface Idea {
     created_at: string;
     updated_at: string;
     votes_count: number
+    has_voted: boolean;
 }
 
 export interface CreateIdeaRequest {

@@ -15,7 +15,7 @@ import {Link as RouterLink} from "react-router-dom";
 import {Fragment, useEffect, useState} from "react";
 import ThumbUpOutlinedIcon from "@mui/icons-material/ThumbUpOutlined";
 
-import {getIdeas} from "../../services/ideaService";
+import {getIdeas, voteForIdea, removeIdeaVote} from "../../services/ideaService";
 import type {Idea, IdeaStatus} from "../../types/idea";
 
 const statusLabels: Record<IdeaStatus, string> = {
@@ -51,11 +51,15 @@ interface RecentIdeasProps {
     refreshKey: number;
 }
 
-const RecentIdeas = ({ refreshKey }: RecentIdeasProps) => {
+const RecentIdeas = ({refreshKey}: RecentIdeasProps) => {
     const [ideas, setIdeas] = useState<Idea[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [reloadKey, setReloadKey] = useState(0);
+    const [votingIdeaIds, setVotingIdeaIds] = useState<Set<number>>(
+        () => new Set()
+    );
+    const [voteError, setVoteError] = useState<string | null>(null);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -95,6 +99,41 @@ const RecentIdeas = ({ refreshKey }: RecentIdeasProps) => {
         setReloadKey((previous) => previous + 1);
     };
 
+    const handleVote = async (idea: Idea) => {
+        if (votingIdeaIds.has(idea.id)) return;
+
+        setVotingIdeaIds((previous) => new Set(previous).add(idea.id));
+        setVoteError(null);
+
+        try {
+            if (idea.has_voted) {
+                await removeIdeaVote(idea.id);
+            } else {
+                await voteForIdea(idea.id);
+            }
+
+            setIdeas((previous) =>
+                previous.map((item) =>
+                    item.id === idea.id
+                        ? {
+                            ...item,
+                            has_voted: !item.has_voted,
+                            votes_count: item.votes_count + (item.has_voted ? -1 : 1),
+                        }
+                        : item
+                )
+            );
+        } catch {
+            setVoteError("Could not update vote. Please try again.");
+        } finally {
+            setVotingIdeaIds((previous) => {
+                const next = new Set(previous);
+                next.delete(idea.id);
+                return next;
+            });
+        }
+    };
+
     return (
         <Paper variant="outlined" sx={{borderRadius: 3, p: 3, mt: 3}}>
             <Stack
@@ -118,6 +157,11 @@ const RecentIdeas = ({ refreshKey }: RecentIdeasProps) => {
                     View All
                 </Button>
             </Stack>
+            {voteError && (
+                <Alert severity="error" sx={{mt: 2}}>
+                    {voteError}
+                </Alert>
+            )}
             {loading ? (
                 <Box sx={{display: "flex", justifyContent: "center", py: 4}}>
                     <CircularProgress size={28} aria-label="Loading ideas"/>
@@ -184,15 +228,26 @@ const RecentIdeas = ({ refreshKey }: RecentIdeasProps) => {
                                         spacing={0.5}
                                         sx={{alignItems: "center"}}
                                     >
-                                        <ThumbUpOutlinedIcon
-                                            fontSize="small"
-                                            color="action"
-                                            aria-hidden="true"
-                                        />
-
-                                        <Typography variant="body2">
-                                            {idea.votes_count} votes
-                                        </Typography>
+                                        <Button
+                                            size="small"
+                                            variant={idea.has_voted ? "contained" : "outlined"}
+                                            startIcon={<ThumbUpOutlinedIcon/>}
+                                            disabled={votingIdeaIds.has(idea.id)}
+                                            onClick={() => void handleVote(idea)}
+                                            aria-label={
+                                                idea.has_voted
+                                                    ? `Remove vote for ${idea.title}`
+                                                    : `Vote for ${idea.title}`
+                                            }
+                                            aria-pressed={idea.has_voted}
+                                            sx={{
+                                                borderRadius: 2,
+                                                textTransform: "none",
+                                                boxShadow: "none",
+                                            }}
+                                        >
+                                            {idea.votes_count}
+                                        </Button>
                                     </Stack>
 
                                     <Chip
