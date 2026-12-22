@@ -20,3 +20,11 @@ export const createIdea = async (
     );
     return response.data;
 }
+
+export const voteForIdea = async (ideaId: number): Promise<void> => {
+    await api.post(`/ideas/${ideaId}/vote/`);
+};
+
+export const removeIdeaVote = async (ideaId: number): Promise<void> => {
+    await api.delete(`/ideas/${ideaId}/vote/`);
+};
